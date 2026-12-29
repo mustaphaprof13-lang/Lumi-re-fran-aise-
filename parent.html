@@ -120,7 +120,8 @@ async function loadChild(id){
    api("lesson_progress?student_id=eq."+encodeURIComponent(id)+"&completed=eq.true&select=id,completed_at,lesson:lessons(title)&order=completed_at.desc")
   ]);
   const graded=attempts.filter(a=>a.graded_at!==null&&a.percentage!==null),avg=graded.length?Math.round(graded.reduce((n,a)=>n+Number(a.percentage),0)/graded.length):null;
-  $("#lessonCount").textContent=lessons.length;$("#attemptCount").textContent=graded.length;$("#average").textContent=avg===null?"—":avg+"%";$("#skillCount").textContent=skills.length;\n  await loadEnrollments(st);
+  $("#lessonCount").textContent=lessons.length;$("#attemptCount").textContent=graded.length;$("#average").textContent=avg===null?"—":avg+"%";$("#skillCount").textContent=skills.length;
+  await loadEnrollments(st);
   if(!graded.length){const p=document.createElement("p");p.className="muted";p.textContent="لا توجد اختبارات مصححة لهذا التلميذ بعد.";$("#attempts").append(p)}
   graded.forEach(a=>addLine($("#attempts"),a.assessment?.title_ar||a.assessment?.title_fr||"اختبار",Number(a.percentage).toFixed(0)+"% • "+(a.graded_at?new Date(a.graded_at).toLocaleDateString("ar-DZ"):"")));
   if(!skills.length){const p=document.createElement("p");p.className="muted";p.textContent="لم تُسجل أدلة كافية عن المهارات بعد.";$("#skills").append(p)}
