@@ -32,7 +32,7 @@ button{border:0;border-radius:10px;background:var(--g);color:white;padding:11px 
  <div class="card"><div class="top"><div><h2 style="margin:0">لوحة متابعة الأسرة</h2><p id="accountLabel" class="muted"></p></div><button id="logout" class="secondary">تسجيل الخروج</button></div><div id="mainStatus" class="status" role="status" aria-live="polite">جارٍ تحميل الأبناء…</div><div id="children" class="grid" style="margin-top:12px"></div></div>
  <div id="childDetails" class="card hidden"><div class="top"><h2 id="childName" style="margin:0">ملف التلميذ</h2><select id="childPicker" style="max-width:260px"></select></div>
  <div class="grid" style="margin-top:14px"><div class="stat"><div class="muted">الدروس المكتملة</div><div class="num" id="lessonCount">0</div></div><div class="stat"><div class="muted">الاختبارات المصححة</div><div class="num" id="attemptCount">0</div></div><div class="stat"><div class="muted">متوسط نتائج الاختبارات</div><div class="num" id="average">—</div></div><div class="stat"><div class="muted">المهارات المسجلة</div><div class="num" id="skillCount">0</div></div></div>
- <h3>نتائج الاختبارات</h3><div id="attempts"></div><h3>المهارات</h3><div id="skills"></div><h3>الدروس المكتملة</h3><div id="lessons"></div>
+ <h3>الدورات التعليمية والتسجيل</h3><div id="enrollmentStatus" class="status" role="status" aria-live="polite">جارٍ تحميل الدورات…</div><div id="enrollments"></div><div id="courseCatalog"></div><h3>نتائج الاختبارات</h3><div id="attempts"></div><h3>المهارات</h3><div id="skills"></div><h3>الدروس المكتملة</h3><div id="lessons"></div>
  <p class="muted">النتائج المعروضة هي السجلات المحفوظة في حسابك. لا تُعدّ التقييمات تشخيصًا نهائيًا لمستوى التلميذ، وقد تختلف دلالتها بحسب عدد المحاولات.</p>
  </div>
 </section>
@@ -64,6 +64,52 @@ async function loadFamily(){
  }catch(e){setStatus($("#mainStatus"),e.message,"err");if(/JWT|token|session|تسجيل الدخول/i.test(e.message)){clearSession();showDashboard(false)}}
 }
 function addLine(box,title,sub,extra){const el=document.createElement("div");el.className="item";const d=document.createElement("div"),b=document.createElement("strong"),s=document.createElement("small");b.textContent=title;s.textContent=sub||"";d.append(b,s);el.append(d);if(extra)el.append(extra);box.append(el)}
+async function loadEnrollments(st){
+ const statusBox=$("#enrollmentStatus"),existing=$("#enrollments"),catalog=$("#courseCatalog");
+ existing.replaceChildren();catalog.replaceChildren();
+ setStatus(statusBox,"جارٍ تحميل الدورات والتسجيلات…");
+ try{
+  const [enrollments,courses]=await Promise.all([
+   api("enrollments?student_id=eq."+encodeURIComponent(st.id)+"&select=id,status,created_at,course_id&order=created_at.desc"),
+   api("courses?grade=eq."+encodeURIComponent(st.grade)+"&is_published=eq.true&review_status=eq.approved&select=id,title,description,price_dzd&order=title")
+  ]);
+  const byId=new Map(courses.map(x=>[x.id,x]));
+  const labels={pending:"طلب قيد المراجعة",active:"تسجيل نشط",cancelled:"ملغى",expired:"منتهٍ"};
+  if(!enrollments.length){const p=document.createElement("p");p.className="muted";p.textContent="لا توجد تسجيلات لهذا التلميذ بعد.";existing.append(p)}
+  enrollments.forEach(en=>{
+   const course=byId.get(en.course_id);
+   addLine(existing,course?.title||"دورة تعليمية",labels[en.status]||en.status,new Date(en.created_at).toLocaleDateString("ar-DZ"));
+  });
+  if(!courses.length){
+   setStatus(statusBox,"لا توجد حاليًا دورات منشورة ومعتمدة لهذا المستوى. ستظهر هنا تلقائيًا بعد اعتماد الإدارة للمحتوى.", "");
+   return;
+  }
+  setStatus(statusBox,"الدورات المتاحة لهذا المستوى: "+courses.length+". طلب التسجيل لا يصبح نشطًا إلا بعد مراجعة الإدارة.","ok");
+  const enrolled=new Set(enrollments.filter(x=>["pending","active"].includes(x.status)).map(x=>x.course_id));
+  courses.forEach(course=>{
+   const box=document.createElement("div");box.className="item";
+   const info=document.createElement("div"),name=document.createElement("strong"),desc=document.createElement("small");
+   name.textContent=course.title;desc.textContent=(course.description||"دورة تعليمية ضمن مستوى التلميذ")+" • "+Number(course.price_dzd||0).toLocaleString("ar-DZ")+" دج";
+   info.append(name,desc);box.append(info);
+   const btn=document.createElement("button");
+   btn.className="secondary";btn.type="button";
+   if(enrolled.has(course.id)){btn.textContent="تم إرسال الطلب / مسجل";btn.disabled=true}
+   else{btn.textContent="طلب التسجيل";btn.onclick=()=>requestEnrollment(st,course,btn)}
+   box.append(btn);catalog.append(box);
+  });
+ }catch(e){setStatus(statusBox,"تعذر تحميل التسجيلات والدورات: "+e.message,"err")}
+}
+async function requestEnrollment(st,course,btn){
+ btn.disabled=true;btn.textContent="جارٍ إرسال الطلب…";
+ try{
+  await api("enrollments",{method:"POST",headers:{"Content-Type":"application/json","Prefer":"return=minimal"},body:JSON.stringify({guardian_id:session.user.id,student_id:st.id,course_id:course.id,status:"pending"})});
+  setStatus($("#enrollmentStatus"),"تم إرسال طلب التسجيل في «"+course.title+"». سيبقى قيد المراجعة إلى أن توافق الإدارة.","ok");
+  await loadEnrollments(st);
+ }catch(e){
+  const msg=/duplicate key|unique constraint|23505/i.test(e.message)?"سبق إرسال طلب لهذا التلميذ في هذه الدورة.":e.message;
+  setStatus($("#enrollmentStatus"),"لم يُرسل الطلب: "+msg,"err");btn.disabled=false;btn.textContent="طلب التسجيل";
+ }
+}
 async function loadChild(id){
  const st=children.find(x=>x.id===id);if(!st)return;$("#childDetails").classList.remove("hidden");$("#childName").textContent=st.full_name+" — "+gradeText(st.grade);$("#childPicker").value=id;
  ["#attempts","#skills","#lessons"].forEach(x=>$(x).replaceChildren());
@@ -74,7 +120,7 @@ async function loadChild(id){
    api("lesson_progress?student_id=eq."+encodeURIComponent(id)+"&completed=eq.true&select=id,completed_at,lesson:lessons(title)&order=completed_at.desc")
   ]);
   const graded=attempts.filter(a=>a.graded_at!==null&&a.percentage!==null),avg=graded.length?Math.round(graded.reduce((n,a)=>n+Number(a.percentage),0)/graded.length):null;
-  $("#lessonCount").textContent=lessons.length;$("#attemptCount").textContent=graded.length;$("#average").textContent=avg===null?"—":avg+"%";$("#skillCount").textContent=skills.length;
+  $("#lessonCount").textContent=lessons.length;$("#attemptCount").textContent=graded.length;$("#average").textContent=avg===null?"—":avg+"%";$("#skillCount").textContent=skills.length;\n  await loadEnrollments(st);
   if(!graded.length){const p=document.createElement("p");p.className="muted";p.textContent="لا توجد اختبارات مصححة لهذا التلميذ بعد.";$("#attempts").append(p)}
   graded.forEach(a=>addLine($("#attempts"),a.assessment?.title_ar||a.assessment?.title_fr||"اختبار",Number(a.percentage).toFixed(0)+"% • "+(a.graded_at?new Date(a.graded_at).toLocaleDateString("ar-DZ"):"")));
   if(!skills.length){const p=document.createElement("p");p.className="muted";p.textContent="لم تُسجل أدلة كافية عن المهارات بعد.";$("#skills").append(p)}
