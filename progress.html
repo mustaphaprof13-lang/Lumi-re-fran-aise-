@@ -42,8 +42,9 @@ async function loadSkillAnalysis(){
  const status=$("#skillStatus"),box=$("#skillList");box.replaceChildren();status.textContent="جارٍ ربط نتائجك بالمهارات…";
  try{
   const grade=encodeURIComponent($("#grade").value),subject=$("#subject").value;
-  let su=BASE+"/rest/v1/learning_skills?grade=eq."+grade+"&is_active=eq.true&select=id,name_ar,name_fr,skill_code,subject_id&order=sort_order";
+  let su=BASE+"/rest/v1/learning_skills?grade=eq."+grade+"&is_active=eq.true&select=id,name_ar,name_fr,skill_code,subject_id,track_id&order=sort_order";
   if(subject)su+="&subject_id=eq."+encodeURIComponent(subject);
+  const track=$("#track").value;if(Number(grade)>=10){if(track)su+="&or=(track_id.is.null,track_id.eq."+encodeURIComponent(track)+")";else su+="&track_id=is.null"}
   const skills=await get(su);
   const mappings=await get(BASE+"/rest/v1/learning_activity_skills?select=activity_id,skill_id,weight");
   const bySkill=new Map();
