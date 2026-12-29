@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>إدارة المسارات والشعب — معلّمي DZ</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f7f4;color:#18382b;font-family:Tahoma,Arial,sans-serif}
+header{background:#07583e;color:white;padding:18px 22px}main{max-width:1100px;margin:20px auto;padding:12px}
+.panel,.item{background:white;border:1px solid #dce9e1;border-radius:14px;padding:16px;margin:12px 0}
+input,select{font:inherit;padding:11px;border:1px solid #cbded2;border-radius:9px;width:100%;margin:5px 0}
+button,.linkbtn{font:inherit;background:#087b52;color:white;border:0;border-radius:9px;padding:10px 14px;margin:4px;cursor:pointer;text-decoration:none;display:inline-block}
+button.secondary{background:#e5f1ea;color:#07583e}button.danger{background:#9e3434}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.hidden{display:none}
+.muted{color:#60776a;font-size:13px;line-height:1.8}.status{background:#fff5dd;padding:10px;border-radius:8px;margin:10px 0}
+.item{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.item strong{display:block}.item small{display:block;color:#60776a;margin-top:6px;line-height:1.7}
+.actions{display:flex;gap:5px;flex-wrap:wrap}.tag{display:inline-block;background:#e8f4ec;color:#07583e;border-radius:20px;padding:4px 9px;font-size:12px}
+</style></head>
+<body>
+<header><b>معلّمي DZ — إدارة الجذوع والمسارات والمواد</b><p>لا يظهر أي مسار أو مادة للطلاب حتى توثيق المصدر والمراجعة والاعتماد.</p></header>
+<main>
+<section class="panel" id="login">
+<h2>دخول المسؤول</h2><p class="muted">يلزم حساب موثّق يحمل role=admin في app_metadata.</p>
+<input id="email" type="email" placeholder="البريد الإلكتروني"><input id="password" type="password" placeholder="كلمة المرور">
+<button id="sign">دخول</button><div id="loginStatus" class="status"></div>
+</section>
+<section id="dashboard" class="hidden">
+<div class="panel"><div class="grid"><div><h2>إدارة المسارات</h2><p class="muted">أنشئ جذعًا مشتركًا أو شعبة أو تخصصًا فرعيًا. يبدأ كل سجل كمسودة مخفية.</p></div><div><a class="linkbtn" href="./admin.html">مراجعة المحتوى</a><a class="linkbtn" href="./admin-students.html">إدارة التلاميذ</a><button id="logout" class="secondary">تسجيل الخروج</button></div></div><div id="trackStatus" class="status"></div></div>
+<div class="panel">
+<h3>إضافة مسار أو شعبة</h3>
+<form id="trackForm"><div class="grid">
+<div><label>السنة الدراسية</label><select id="trackGrade" required><option value="10">الأولى ثانوي</option><option value="11">الثانية ثانوي</option><option value="12">الثالثة ثانوي</option></select></div>
+<div><label>نوع المسار</label><select id="trackType" required><option value="common_core">جذع مشترك</option><option value="stream">شعبة</option><option value="specialty">تخصص فرعي</option></select></div>
+<div><label>رمز تقني باللاتينية</label><input id="trackCode" required maxlength="40" pattern="[a-z0-9][a-z0-9_-]{1,39}" placeholder="common_sciences"></div>
+<div><label>اسم المسار بالعربية</label><input id="trackNameAr" required maxlength="120"></div>
+<div><label>الاسم بالفرنسية (اختياري)</label><input id="trackNameFr" maxlength="120"></div>
+<div><label>المسار الأب (اختياري)</label><select id="parentTrack"><option value="">لا يوجد</option></select></div>
+<div><label>عنوان المرجع الرسمي</label><input id="trackSourceTitle" maxlength="240" required></div>
+<div><label>رابط المرجع الرسمي</label><input id="trackSourceUrl" type="url" maxlength="1000" required placeholder="https://..."></div>
+</div><button id="saveTrack" type="submit">حفظ كمسودة</button></form>
+</div>
+<div class="panel"><h3>المسارات المسجلة</h3><div id="tracks"></div></div>
+<div class="panel">
+<h3>إضافة مادة ثانوية</h3><p class="muted">أدخل المادة كما وردت في مرجع رسمي، وحدد السنة التي تخصها. لا تُفعّل المادة قبل مراجعتها.</p>
+<form id="subjectForm"><div class="grid">
+<div><label>السنة</label><select id="subjectGrade"><option value="10">الأولى ثانوي</option><option value="11">الثانية ثانوي</option><option value="12">الثالثة ثانوي</option></select></div>
+<div><label>رمز المادة</label><input id="subjectCode" required maxlength="35" pattern="[a-z0-9][a-z0-9_-]{1,34}" placeholder="mathematics"></div>
+<div><label>اسم المادة بالعربية</label><input id="subjectNameAr" required maxlength="120"></div>
+<div><label>اسم المادة بالفرنسية</label><input id="subjectNameFr" maxlength="120"></div>
+<div><label>عنوان المرجع الرسمي</label><input id="subjectSourceTitle" required maxlength="240"></div>
+<div><label>رابط المرجع الرسمي</label><input id="subjectSourceUrl" type="url" required maxlength="1000"></div>
+</div><button type="submit">حفظ المادة كمسودة</button></form><div id="subjectStatus" class="status"></div>
+</div>
+<div class="panel"><h3>مواد الثانوي المسجلة</h3><div id="subjects"></div></div>
+<div class="panel"><h3>ربط مادة بمسار</h3><p class="muted">لا يمكن ربط مادة بمسار من سنة مختلفة؛ قاعدة البيانات تتحقق من تطابق السنة تلقائيًا.</p>
+<form id="linkForm"><div class="grid"><div><label>المسار</label><select id="linkTrack" required></select></div><div><label>المادة</label><select id="linkSubject" required></select></div><div><label>طبيعة المادة</label><select id="linkRequired"><option value="true">إلزامية</option><option value="false">غير إلزامية</option></select></div></div><button type="submit">ربط المادة بالمسار</button></form><div id="linkStatus" class="status"></div><div id="links"></div>
+</div>
+</section></main>
+<script>
+const sb=supabase.createClient("https://edyyyglhzkuoiiwhusxw.supabase.co","sb_publishable_P3gOtBL9LUbpH4xAs8cPbA_O2eLa-0Q",{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=id=>document.getElementById(id);let admin=null,tracks=[],subjects=[];
+const grades={10:"الأولى ثانوي",11:"الثانية ثانوي",12:"الثالثة ثانوي"};
+const types={common_core:"جذع مشترك",stream:"شعبة",specialty:"تخصص فرعي"};
+function status(id,msg,kind){$(id).textContent=msg;$(id).className="status"+(kind?" "+kind:"")}
+function show(on){$("login").classList.toggle("hidden",on);$("dashboard").classList.toggle("hidden",!on)}
+function node(tag,cls,txt){const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=txt;return n}
+async function verify(user){if(!user||user.app_metadata?.role!=="admin")throw Error("هذا الحساب لا يحمل صلاحية المسؤول.");admin=user;show(true);await refreshAll()}
+async function refreshAll(){await Promise.all([loadTracks(),loadSubjects()]);renderParents();renderLinkOptions();await loadLinks()}
+async function loadTracks(){const {data,error}=await sb.from("education_tracks").select("*").order("grade").order("name_ar");if(error)throw error;tracks=data||[];renderTracks()}
+async function loadSubjects(){const {data,error}=await sb.from("subjects").select("id,grade,name_ar,name_fr,slug,is_active,review_status,source_title,source_url").gte("grade",10).lte("grade",12).order("grade").order("sort_order");if(error)throw error;subjects=data||[];renderSubjects()}
+function renderParents(){const sel=$("parentTrack"),old=sel.value;sel.replaceChildren(node("option","","لا يوجد"));tracks.forEach(t=>{const o=node("option","",grades[t.grade]+" — "+t.name_ar);o.value=t.id;sel.append(o)});if(tracks.some(t=>t.id===old))sel.value=old}
+function renderLinkOptions(){const t=$("linkTrack"),s=$("linkSubject"),ot=t.value,os=s.value;t.replaceChildren();tracks.forEach(x=>{const o=node("option","",grades[x.grade]+" — "+x.name_ar+" ["+x.review_status+"]");o.value=x.id;t.append(o)});s.replaceChildren();subjects.forEach(x=>{const o=node("option","",grades[x.grade]+" — "+x.name_ar+" ["+x.review_status+"]");o.value=x.id;s.append(o)});if(tracks.some(x=>x.id===ot))t.value=ot;if(subjects.some(x=>x.id===os))s.value=os}
+function renderTracks(){const host=$("tracks");host.replaceChildren();if(!tracks.length){host.textContent="لا توجد مسارات مسجلة بعد. لا توجد مسارات افتراضية أو مختلقة.";return}tracks.forEach(t=>{const el=node("div","item"),info=node("div"),title=node("strong", "",grades[t.grade]+" — "+t.name_ar),small=node("small","",types[t.track_type]+" • "+t.code+" • "+t.review_status+" • "+(t.is_active?"مفعّل":"غير مفعّل"));info.append(title,small);if(t.source_title)info.append(node("small","",t.source_title));el.append(info);const actions=node("div","actions");if(t.review_status!=="approved"){const approve=node("button","","اعتماد وتفعيل");approve.onclick=()=>setTrackState(t,"approved",true);actions.append(approve)}const review=node("button","secondary","إرسال للمراجعة");review.onclick=()=>setTrackState(t,"in_review",false);actions.append(review);if(t.is_active){const off=node("button","danger","إيقاف");off.onclick=()=>setTrackState(t,t.review_status,false);actions.append(off)}el.append(actions);host.append(el)})}
+async function setTrackState(t,review_status,is_active){if(review_status==="approved"&&(!t.source_title||!t.source_url)){status("trackStatus","لا يمكن اعتماد المسار دون عنوان مرجع ورابط موثوق.","");return}const {error}=await sb.from("education_tracks").update({review_status,is_active,reviewed_by:review_status==="approved"?admin.id:null,reviewed_at:review_status==="approved"?new Date().toISOString():null}).eq("id",t.id);if(error){status("trackStatus","تعذر تحديث المسار: "+error.message);return}status("trackStatus","تم تحديث حالة المسار.","ok");await loadTracks();renderLinkOptions()}
+function renderSubjects(){const host=$("subjects");host.replaceChildren();if(!subjects.length){host.textContent="لا توجد مواد ثانوية مسجلة بعد.";return}subjects.forEach(s=>{const el=node("div","item"),info=node("div");info.append(node("strong","",grades[s.grade]+" — "+s.name_ar),node("small","",s.slug+" • "+s.review_status+" • "+(s.is_active?"مفعّلة":"غير مفعّلة")));if(s.source_title)info.append(node("small","",s.source_title));el.append(info);const actions=node("div","actions");if(s.review_status!=="approved"){const approve=node("button","","اعتماد وتفعيل");approve.onclick=()=>setSubjectState(s,"approved",true);actions.append(approve)}const review=node("button","secondary","إرسال للمراجعة");review.onclick=()=>setSubjectState(s,"in_review",false);actions.append(review);if(s.is_active){const off=node("button","danger","إيقاف");off.onclick=()=>setSubjectState(s,s.review_status,false);actions.append(off)}el.append(actions);host.append(el)})}
+async function setSubjectState(s,review_status,is_active){if(review_status==="approved"&&(!s.source_title||!s.source_url)){status("subjectStatus","لا يمكن اعتماد المادة دون مرجع رسمي موثق.");return}const {error}=await sb.from("subjects").update({review_status,is_active}).eq("id",s.id);if(error){status("subjectStatus","تعذر تحديث المادة: "+error.message);return}status("subjectStatus","تم تحديث حالة المادة.","ok");await loadSubjects();renderLinkOptions()}
+async function loadLinks(){const {data,error}=await sb.from("subject_track_links").select("id,grade,track_id,subject_id,is_required,track:education_tracks(name_ar),subject:subjects(name_ar)").order("grade");if(error){status("linkStatus","تعذر تحميل روابط المواد والمسارات: "+error.message);return}const host=$("links");host.replaceChildren();(data||[]).forEach(l=>{const title=(l.track?.name_ar||"مسار")+" ← "+(l.subject?.name_ar||"مادة"),small=grades[l.grade]+" • "+(l.is_required?"إلزامية":"غير إلزامية");const el=node("div","item");el.append(node("strong","",title),node("small","",small));const del=node("button","danger","حذف الربط");del.onclick=async()=>{const {error}=await sb.from("subject_track_links").delete().eq("id",l.id);if(error){status("linkStatus","تعذر حذف الربط: "+error.message);return}await loadLinks()};el.append(del);host.append(el)})}
+$("trackForm").addEventListener("submit",async e=>{e.preventDefault();const grade=Number($("trackGrade").value),row={grade,track_type:$("trackType").value,code:$("trackCode").value.trim().toLowerCase(),name_ar:$("trackNameAr").value.trim(),name_fr:$("trackNameFr").value.trim()||null,parent_track_id:$("parentTrack").value||null,source_title:$("trackSourceTitle").value.trim(),source_url:$("trackSourceUrl").value.trim(),review_status:"draft",is_active:false,created_by:admin.id};const {error}=await sb.from("education_tracks").insert(row);if(error){status("trackStatus","تعذر حفظ المسار: "+error.message);return}status("trackStatus","حُفظ المسار كمسودة غير ظاهرة للطلاب.","ok");$("trackForm").reset();await loadTracks();renderParents();renderLinkOptions()});
+$("subjectForm").addEventListener("submit",async e=>{e.preventDefault();const grade=Number($("subjectGrade").value),code=$("subjectCode").value.trim().toLowerCase(),row={grade,name_ar:$("subjectNameAr").value.trim(),name_fr:$("subjectNameFr").value.trim()||null,slug:"g"+grade+"-"+code,sort_order:0,is_active:false,review_status:"draft",source_title:$("subjectSourceTitle").value.trim(),source_url:$("subjectSourceUrl").value.trim()};const {error}=await sb.from("subjects").insert(row);if(error){status("subjectStatus","تعذر حفظ المادة: "+error.message);return}status("subjectStatus","حُفظت المادة كمسودة غير ظاهرة للطلاب.","ok");$("subjectForm").reset();await loadSubjects();renderLinkOptions()});
+$("linkForm").addEventListener("submit",async e=>{e.preventDefault();const t=tracks.find(x=>x.id===$("linkTrack").value),s=subjects.find(x=>x.id===$("linkSubject").value);if(!t||!s){status("linkStatus","اختر مسارًا ومادة صالحين.");return}if(t.grade!==s.grade){status("linkStatus","لا يمكن ربط مادة بسنة مختلفة عن سنة المسار.");return}const {error}=await sb.from("subject_track_links").insert({grade:t.grade,track_id:t.id,subject_id:s.id,is_required:$("linkRequired").value==="true"});if(error){status("linkStatus","تعذر الربط: "+error.message);return}status("linkStatus","تم ربط المادة بالمسار. لن يظهر الربط قبل اعتماد المسار والمادة.","ok");await loadLinks()});
+$("sign").onclick=async()=>{status("loginStatus","جارٍ التحقق…");const {data,error}=await sb.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});if(error){status("loginStatus","تعذر الدخول: "+error.message);return}try{await verify(data.user);status("loginStatus","تم تسجيل الدخول.","ok")}catch(e){await sb.auth.signOut();status("loginStatus",e.message)}};
+$("logout").onclick=async()=>{await sb.auth.signOut();admin=null;show(false)};
+(async()=>{const {data}=await sb.auth.getSession();if(data.session){try{await verify(data.session.user)}catch{await sb.auth.signOut()}}})();
+</script></body></html>
