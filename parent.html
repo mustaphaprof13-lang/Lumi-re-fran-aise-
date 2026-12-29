@@ -55,7 +55,7 @@ async function loadFamily(){
  showDashboard(true);$("#accountLabel").textContent=session.user?.email||"حساب الولي";setStatus($("#mainStatus"),"جارٍ جلب الأبناء المرتبطين بهذا الحساب…");
  try{
   const uid=session.user?.id;if(!uid)throw Error("تعذر التحقق من هوية الحساب؛ سجّل الدخول مجددًا.");
-  children=await api("students?guardian_id=eq."+encodeURIComponent(uid)+"&select=id,full_name,grade&order=created_at");
+  children=await api("students?guardian_id=eq."+encodeURIComponent(uid)+"&select=id,full_name,grade,track_id&order=created_at");
   $("#children").replaceChildren();
   if(!children.length){setStatus($("#mainStatus"),"لا يوجد تلميذ مرتبط بهذا الحساب حتى الآن. اطلب من إدارة معلّمي DZ إنشاء ملف التلميذ وربطه بحساب وليّه. لن نعرض بيانات تجريبية.","");$("#childDetails").classList.add("hidden");return}
   setStatus($("#mainStatus"),"تم العثور على "+children.length+" تلميذًا مرتبطًا بحسابك.","ok");
@@ -71,22 +71,22 @@ async function loadEnrollments(st){
  try{
   const [enrollments,courses]=await Promise.all([
    api("enrollments?student_id=eq."+encodeURIComponent(st.id)+"&select=id,status,created_at,course_id&order=created_at.desc"),
-   api("courses?grade=eq."+encodeURIComponent(st.grade)+"&is_published=eq.true&review_status=eq.approved&select=id,title,description,price_dzd&order=title")
+   api("courses?grade=eq."+encodeURIComponent(st.grade)+"&is_published=eq.true&review_status=eq.approved&select=id,title,description,price_dzd,track_id&order=title")
   ]);
-  const byId=new Map(courses.map(x=>[x.id,x]));
+  const compatibleCourses=courses.filter(x=>!x.track_id||x.track_id===st.track_id);const byId=new Map(compatibleCourses.map(x=>[x.id,x]));
   const labels={pending:"طلب قيد المراجعة",active:"تسجيل نشط",cancelled:"ملغى",expired:"منتهٍ"};
   if(!enrollments.length){const p=document.createElement("p");p.className="muted";p.textContent="لا توجد تسجيلات لهذا التلميذ بعد.";existing.append(p)}
   enrollments.forEach(en=>{
    const course=byId.get(en.course_id);
    addLine(existing,course?.title||"دورة تعليمية",labels[en.status]||en.status,new Date(en.created_at).toLocaleDateString("ar-DZ"));
   });
-  if(!courses.length){
-   setStatus(statusBox,"لا توجد حاليًا دورات منشورة ومعتمدة لهذا المستوى. ستظهر هنا تلقائيًا بعد اعتماد الإدارة للمحتوى.", "");
+  if(!compatibleCourses.length){
+   setStatus(statusBox,((st.grade>=10&&!st.track_id)?"لا توجد دورات مشتركة منشورة لهذا المستوى. حدّد الإدارة مسار التلميذ أولًا لتظهر دورات الشعب المعتمدة.":"لا توجد حاليًا دورات منشورة ومعتمدة متوافقة مع مسار هذا التلميذ."), "");
    return;
   }
-  setStatus(statusBox,"الدورات المتاحة لهذا المستوى: "+courses.length+". طلب التسجيل لا يصبح نشطًا إلا بعد مراجعة الإدارة.","ok");
+  setStatus(statusBox,"الدورات المتاحة لهذا المستوى والمسار: "+compatibleCourses.length+". طلب التسجيل لا يصبح نشطًا إلا بعد مراجعة الإدارة.","ok");
   const enrolled=new Set(enrollments.filter(x=>["pending","active"].includes(x.status)).map(x=>x.course_id));
-  courses.forEach(course=>{
+  compatibleCourses.forEach(course=>{
    const box=document.createElement("div");box.className="item";
    const info=document.createElement("div"),name=document.createElement("strong"),desc=document.createElement("small");
    name.textContent=course.title;desc.textContent=(course.description||"دورة تعليمية ضمن مستوى التلميذ")+" • "+Number(course.price_dzd||0).toLocaleString("ar-DZ")+" دج";
