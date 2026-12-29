@@ -63,7 +63,7 @@ const texts=[
 "أغلق نص الدرس وحاول أن تتذكر الفكرة الأساسية. أجب عن سؤال التأمل أسفل هذه الصفحة.\n\nتحقق من نفسك: هل تستطيع شرح الفكرة؟ هل تستطيع إعطاء مثال؟ ما النقطة التي تحتاج إلى مراجعة؟"
 ];$("#stageTitle").textContent=(index+1)+". "+stages[index];$("#stage").textContent=texts[index];$("#counter").textContent="المرحلة "+(index+1)+" من 5";$("#bar").style.width=((index+1)*20)+"%";$("#prev").disabled=index===0;$("#next").textContent=index===4?"العودة إلى البداية":"المرحلة التالية";$("#quiz").hidden=index!==4;document.querySelectorAll(".step").forEach((b,i)=>b.classList.toggle("active",i===index))}
 function start(){const opt=$("#lesson").selectedOptions[0];if(!opt||!opt.dataset.lesson){$("#status").textContent="اختر درسًا متاحًا أولًا.";return}current=JSON.parse(opt.dataset.lesson);index=0;$("#title").textContent=current.title;content()}
-$("#grade").onchange=async()=>{await loadTracks();await subjects();await lessons()};$("#track").onchange=lessons;$("#subject").onchange=lessons;$("#load").onclick=lessons;$("#lesson").onchange=start;
+$("#grade").onchange=async()=>{await loadTracks();await subjects();await lessons()};$("#track").onchange=async function(){await subjects();lessons()};$("#subject").onchange=lessons;$("#load").onclick=lessons;$("#lesson").onchange=start;
 $("#prev").onclick=()=>{if(index>0){index--;content()}};$("#next").onclick=()=>{index=index===4?0:index+1;content()};
 $("#reflect").onclick=()=>{$("#feedback").textContent=$("#answer").value.trim()?"أحسنت على تدوين فهمك. راجع نص الدرس وتأكد أنك تستطيع شرح الفكرة وإعطاء مثال بنفسك. إذا بقي سؤال، اطرحه على أستاذك.":"اكتب أولًا ما فهمته، ثم قارن إجابتك بنص الدرس."};
 $("#print").onclick=()=>window.print();
