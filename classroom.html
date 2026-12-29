@@ -33,7 +33,7 @@ main{display:grid;gap:16px;min-width:0}.lessonHead{display:flex;justify-content:
 <div class="layout">
 <aside class="card">
 <h2>📚 مكتبة الدروس</h2>
-<label for="grade">المستوى الدراسي</label><select id="grade"><option value="0">التحضيري</option><option value="1">السنة الأولى ابتدائي</option><option value="2">السنة الثانية ابتدائي</option><option value="3">السنة الثالثة ابتدائي</option><option value="4">السنة الرابعة ابتدائي</option><option value="5">السنة الخامسة ابتدائي</option></select>
+<label for="grade">المستوى الدراسي</label><select id="grade"><optgroup label="التحضيري والابتدائي"><option value="0">التحضيري</option><option value="1">السنة الأولى ابتدائي</option><option value="2">السنة الثانية ابتدائي</option><option value="3">السنة الثالثة ابتدائي</option><option value="4">السنة الرابعة ابتدائي</option><option value="5">السنة الخامسة ابتدائي</option></optgroup><optgroup label="التعليم المتوسط"><option value="6">السنة الأولى متوسط</option><option value="7">السنة الثانية متوسط</option><option value="8">السنة الثالثة متوسط</option><option value="9">السنة الرابعة متوسط</option></optgroup><optgroup label="التعليم الثانوي"><option value="10">السنة الأولى ثانوي</option><option value="11">السنة الثانية ثانوي</option><option value="12">السنة الثالثة ثانوي</option></optgroup></select>
 <label for="subject">المادة</label><select id="subject"><option value="">كل المواد</option></select>
 <button id="refresh" style="width:100%;margin-top:12px">تحديث قائمة الدروس</button>
 <div id="loadStatus" class="empty" role="status" aria-live="polite">جارٍ تحميل الدروس المنشورة والمعتمدة…</div>
