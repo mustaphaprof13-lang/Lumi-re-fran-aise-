@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#087b52">
+<title>إدارة التلاميذ | معلّمي DZ</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.1"></script>
+<style>
+:root{--g:#087b52;--d:#07583e;--bg:#f2f7f4;--line:#dce9e1;--ink:#18382b;--muted:#64786c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{padding:15px 5%;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+a{color:var(--g);font-weight:bold;text-decoration:none}.hero{padding:25px 5%;background:linear-gradient(120deg,var(--d),#0b9865);color:white}.hero h1{margin:0 0 8px}.hero p{margin:0;line-height:1.9}
+.wrap{max-width:1000px;margin:20px auto;padding:0 14px;display:grid;gap:15px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:18px}
+label{display:block;font-weight:bold;margin:12px 0 6px}input,select{width:100%;padding:12px;border:1px solid #cbded2;border-radius:10px;font:inherit;background:#fbfdfb}
+button{border:0;border-radius:10px;background:var(--g);color:white;padding:11px 15px;font:inherit;font-weight:bold;cursor:pointer}button:disabled{opacity:.55}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.status{padding:12px;border-radius:10px;background:#fff6df;color:#765315;line-height:1.9;margin-top:12px}.status.ok{background:#e7f5eb;color:#145b39}.status.err{background:#fff0ee;color:#8a3026}
+.muted{font-size:12px;color:var(--muted);line-height:1.9}.hidden{display:none!important}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.item{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:9px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.item small{display:block;color:var(--muted);margin-top:5px}
+@media(max-width:600px){header nav{display:flex;gap:10px;flex-wrap:wrap}}
+</style></head>
+<body>
+<header><strong style="color:var(--g)">🟢 معلّمي DZ — الإدارة</strong><nav><a href="./admin.html">مراجعة المحتوى</a>　<a href="./parent.html">فضاء الولي</a>　<a href="./index.html">الرئيسية</a></nav></header>
+<section class="hero"><h1>إدارة ملفات التلاميذ</h1><p>إنشاء ملف التلميذ وربطه بحساب وليّه، مع إرسال دعوة بريدية تلقائيًا إذا لم يكن للولي حساب بعد.</p></section>
+<main class="wrap">
+<section id="loginCard" class="card"><h2>دخول المسؤول</h2><p class="muted">تُقبل الحسابات التي تحمل app_metadata.role = admin فقط. يتم التحقق من الصلاحية مرة أخرى على الخادم عند إنشاء الملف.</p>
+<form id="loginForm"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required><button id="loginBtn" type="submit">دخول آمن</button></form>
+<div id="loginStatus" class="status" role="status" aria-live="polite">لا تدخل بيانات الأولياء أو التلاميذ قبل تسجيل دخول المسؤول.</div></section>
+<section id="dashboard" class="hidden">
+<div class="card"><div class="top"><div><h2 style="margin:0">إضافة تلميذ وربطه بوليّه</h2><p id="accountLabel" class="muted"></p></div><button id="logout" type="button">تسجيل الخروج</button></div>
+<form id="studentForm">
+<div class="formgrid">
+<div><label for="studentName">اسم التلميذ</label><input id="studentName" maxlength="100" required placeholder="الاسم واللقب"></div>
+<div><label for="grade">المستوى الدراسي</label><select id="grade" required><option value="0">التحضيري</option><option value="1">السنة الأولى ابتدائي</option><option value="2">السنة الثانية ابتدائي</option><option value="3">السنة الثالثة ابتدائي</option><option value="4">السنة الرابعة ابتدائي</option><option value="5">السنة الخامسة ابتدائي</option></select></div>
+<div><label for="guardianEmail">بريد وليّ التلميذ</label><input id="guardianEmail" type="email" maxlength="254" required placeholder="guardian@example.com"></div>
+</div>
+<p class="muted">إذا كان البريد مرتبطًا بحساب موجود، يُربط التلميذ به. وإذا لم يكن موجودًا، تُرسل دعوة لإنشاء حساب الولي. لا نجمع تاريخ الميلاد أو رقم الهاتف أو معلومات إضافية غير لازمة في هذه المرحلة.</p>
+<button id="createBtn" type="submit">إنشاء الملف وربطه بوليّه</button>
+</form><div id="createStatus" class="status" role="status" aria-live="polite">كل ملف جديد يُربط ببريد وليّ محدد. لن يُتاح إنشاء التلاميذ للزوار أو لحسابات الأولياء.</div>
+</div>
+<div class="card"><div class="top"><h2 style="margin:0">الملفات المسجلة</h2><button id="reload" type="button">تحديث القائمة</button></div><div id="listStatus" class="status">جارٍ تحميل القائمة…</div><div id="students"></div></div>
+</section>
+<section class="card"><h3>ضوابط الخصوصية</h3><p class="muted">لا تُعرض بيانات التلاميذ إلا للمسؤول المصرّح به ولوليّ التلميذ المرتبط بحسابه. مفتاح الخدمة لا يوجد في هذه الصفحة؛ إنشاء الملفات وإرسال الدعوات يتمان داخل وظيفة خادمية تتحقق من صلاحية المسؤول.</p></section>
+</main>
+<script>
+const BASE="https://edyyyglhzkuoiiwhusxw.supabase.co",KEY="sb_publishable_P3gOtBL9LUbpH4xAs8cPbA_O2eLa-0Q";
+const sb=window.supabase.createClient(BASE,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
+const $=s=>document.querySelector(s);let admin=null;
+const grades={0:"التحضيري",1:"الأولى ابتدائي",2:"الثانية ابتدائي",3:"الثالثة ابتدائي",4:"الرابعة ابتدائي",5:"الخامسة ابتدائي"};
+function status(el,msg,type=""){el.textContent=msg;el.className="status"+(type?" "+type:"")}
+function show(on){$("#loginCard").classList.toggle("hidden",on);$("#dashboard").classList.toggle("hidden",!on)}
+async function verifyAdmin(user){if(!user||user.app_metadata?.role!=="admin")throw Error("هذا الحساب لا يحمل صلاحية المسؤول.");admin=user;$("#accountLabel").textContent=user.email||"حساب مسؤول";show(true);await loadStudents()}
+async function loadStudents(){status($("#listStatus"),"جارٍ تحميل ملفات التلاميذ…");$("#students").replaceChildren();const {data,error}=await sb.from("students").select("id,full_name,grade,created_at").order("created_at",{ascending:false}).limit(500);if(error){status($("#listStatus"),"تعذر تحميل الملفات: "+error.message,"err");return}status($("#listStatus"),"عدد الملفات المسجلة: "+data.length,"ok");if(!data.length){$("#students").textContent="لا توجد ملفات تلاميذ بعد.";return}for(const s of data){const el=document.createElement("div");el.className="item";const d=document.createElement("div"),b=document.createElement("strong"),small=document.createElement("small");b.textContent=s.full_name;small.textContent=(grades[s.grade]||"المستوى "+s.grade)+" • "+new Date(s.created_at).toLocaleDateString("ar-DZ");d.append(b,small);el.append(d);$("#students").append(el)}}
+$("#loginForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("#loginBtn");btn.disabled=true;status($("#loginStatus"),"جارٍ التحقق من الحساب…");try{const {data,error}=await sb.auth.signInWithPassword({email:$("#email").value.trim(),password:$("#password").value});if(error)throw error;$("#password").value="";await verifyAdmin(data.user);status($("#loginStatus"),"تم التحقق من صلاحية المسؤول.","ok")}catch(err){await sb.auth.signOut();show(false);status($("#loginStatus"),err.message||"تعذر تسجيل الدخول.","err")}finally{btn.disabled=false}});
+$("#studentForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("#createBtn");btn.disabled=true;btn.textContent="جارٍ إنشاء الملف…";status($("#createStatus"),"يتم التحقق من الصلاحية وربط الولي…");try{const {data,error}=await sb.functions.invoke("admin-manage-student",{body:{action:"create_student",full_name:$("#studentName").value.trim(),grade:Number($("#grade").value),guardian_email:$("#guardianEmail").value.trim()}});if(error)throw error;if(!data?.success)throw Error(data?.detail||data?.error||"تعذر إنشاء الملف.");status($("#createStatus"),data.message+(data.guardian_invited?" افتح بريد الولي لإكمال التفعيل.":""),"ok");$("#studentForm").reset();await loadStudents()}catch(err){status($("#createStatus"),err.message||"تعذر إنشاء الملف.","err")}finally{btn.disabled=false;btn.textContent="إنشاء الملف وربطه بوليّه"}});
+$("#reload").onclick=loadStudents;
+$("#logout").onclick=async()=>{await sb.auth.signOut();admin=null;show(false);status($("#loginStatus"),"تم تسجيل الخروج.","ok")};
+(async()=>{const {data:{session}}=await sb.auth.getSession();if(session?.user){try{await verifyAdmin(session.user)}catch{await sb.auth.signOut();show(false)}}})();
+</script></body></html>
