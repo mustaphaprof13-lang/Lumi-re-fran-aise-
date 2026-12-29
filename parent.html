@@ -58,8 +58,9 @@ async function loadFamily(){
   children=await api("students?guardian_id=eq."+encodeURIComponent(uid)+"&select=id,full_name,grade,track_id&order=created_at");
   $("#children").replaceChildren();
   if(!children.length){setStatus($("#mainStatus"),"لا يوجد تلميذ مرتبط بهذا الحساب حتى الآن. اطلب من إدارة معلّمي DZ إنشاء ملف التلميذ وربطه بحساب وليّه. لن نعرض بيانات تجريبية.","");$("#childDetails").classList.add("hidden");return}
+  const trackIds=[...new Set(children.map(s=>s.track_id).filter(Boolean))];if(trackIds.length){const rows=await api("education_tracks?id=in.("+trackIds.join(",")+")&select=id,name_ar");const trackNames=new Map(rows.map(t=>[t.id,t.name_ar]));children=children.map(s=>({...s,track_name:trackNames.get(s.track_id)||null}))}
   setStatus($("#mainStatus"),"تم العثور على "+children.length+" تلميذًا مرتبطًا بحسابك.","ok");
-  const picker=$("#childPicker");picker.replaceChildren();children.forEach((s,i)=>{const o=document.createElement("option");o.value=s.id;o.textContent=s.full_name+" — "+gradeText(s.grade);picker.append(o);const card=document.createElement("button");card.className="secondary";card.style.textAlign="right";card.textContent=s.full_name+"\n"+gradeText(s.grade);card.onclick=()=>{picker.value=s.id;loadChild(s.id)};$("#children").append(card)});
+  const picker=$("#childPicker");picker.replaceChildren();children.forEach((s,i)=>{const label=gradeText(s.grade)+(s.track_name?" — "+s.track_name:"");const o=document.createElement("option");o.value=s.id;o.textContent=s.full_name+" — "+label;picker.append(o);const card=document.createElement("button");card.className="secondary";card.style.textAlign="right";card.textContent=s.full_name+"\n"+label;card.onclick=()=>{picker.value=s.id;loadChild(s.id)};$("#children").append(card)});
   picker.onchange=()=>loadChild(picker.value);await loadChild(children[0].id);
  }catch(e){setStatus($("#mainStatus"),e.message,"err");if(/JWT|token|session|تسجيل الدخول/i.test(e.message)){clearSession();showDashboard(false)}}
 }
@@ -111,7 +112,7 @@ async function requestEnrollment(st,course,btn){
  }
 }
 async function loadChild(id){
- const st=children.find(x=>x.id===id);if(!st)return;$("#childDetails").classList.remove("hidden");$("#childName").textContent=st.full_name+" — "+gradeText(st.grade);$("#childPicker").value=id;
+ const st=children.find(x=>x.id===id);if(!st)return;$("#childDetails").classList.remove("hidden");$("#childName").textContent=st.full_name+" — "+gradeText(st.grade)+(st.track_name?" — "+st.track_name:"");$("#childPicker").value=id;
  ["#attempts","#skills","#lessons"].forEach(x=>$(x).replaceChildren());
  try{
   const [attempts,skills,lessons]=await Promise.all([
