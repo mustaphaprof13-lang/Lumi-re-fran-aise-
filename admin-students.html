@@ -29,7 +29,7 @@ button{border:0;border-radius:10px;background:var(--g);color:white;padding:11px 
 <form id="studentForm">
 <div class="formgrid">
 <div><label for="studentName">اسم التلميذ</label><input id="studentName" maxlength="100" required placeholder="الاسم واللقب"></div>
-<div><label for="grade">المستوى الدراسي</label><select id="grade" required><option value="0">التحضيري</option><option value="1">السنة الأولى ابتدائي</option><option value="2">السنة الثانية ابتدائي</option><option value="3">السنة الثالثة ابتدائي</option><option value="4">السنة الرابعة ابتدائي</option><option value="5">السنة الخامسة ابتدائي</option></select></div>
+<div><label for="grade">المستوى الدراسي</label><select id="grade" required><optgroup label="التحضيري والابتدائي"><option value="0">التحضيري</option><option value="1">السنة الأولى ابتدائي</option><option value="2">السنة الثانية ابتدائي</option><option value="3">السنة الثالثة ابتدائي</option><option value="4">السنة الرابعة ابتدائي</option><option value="5">السنة الخامسة ابتدائي</option></optgroup><optgroup label="التعليم المتوسط"><option value="6">السنة الأولى متوسط</option><option value="7">السنة الثانية متوسط</option><option value="8">السنة الثالثة متوسط</option><option value="9">السنة الرابعة متوسط</option></optgroup><optgroup label="التعليم الثانوي"><option value="10">السنة الأولى ثانوي</option><option value="11">السنة الثانية ثانوي</option><option value="12">السنة الثالثة ثانوي</option></optgroup></select></div>
 <div><label for="guardianEmail">بريد وليّ التلميذ</label><input id="guardianEmail" type="email" maxlength="254" required placeholder="guardian@example.com"></div>
 </div>
 <p class="muted">إذا كان البريد مرتبطًا بحساب موجود، يُربط التلميذ به. وإذا لم يكن موجودًا، تُرسل دعوة لإنشاء حساب الولي. لا نجمع تاريخ الميلاد أو رقم الهاتف أو معلومات إضافية غير لازمة في هذه المرحلة.</p>
@@ -44,7 +44,7 @@ button{border:0;border-radius:10px;background:var(--g);color:white;padding:11px 
 const BASE="https://edyyyglhzkuoiiwhusxw.supabase.co",KEY="sb_publishable_P3gOtBL9LUbpH4xAs8cPbA_O2eLa-0Q";
 const sb=window.supabase.createClient(BASE,KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
 const $=s=>document.querySelector(s);let admin=null;
-const grades={0:"التحضيري",1:"الأولى ابتدائي",2:"الثانية ابتدائي",3:"الثالثة ابتدائي",4:"الرابعة ابتدائي",5:"الخامسة ابتدائي"};
+const grades={0:"التحضيري",1:"الأولى ابتدائي",2:"الثانية ابتدائي",3:"الثالثة ابتدائي",4:"الرابعة ابتدائي",5:"الخامسة ابتدائي",6:"الأولى متوسط",7:"الثانية متوسط",8:"الثالثة متوسط",9:"الرابعة متوسط",10:"الأولى ثانوي",11:"الثانية ثانوي",12:"الثالثة ثانوي"};
 function status(el,msg,type=""){el.textContent=msg;el.className="status"+(type?" "+type:"")}
 function show(on){$("#loginCard").classList.toggle("hidden",on);$("#dashboard").classList.toggle("hidden",!on)}
 async function verifyAdmin(user){if(!user||user.app_metadata?.role!=="admin")throw Error("هذا الحساب لا يحمل صلاحية المسؤول.");admin=user;$("#accountLabel").textContent=user.email||"حساب مسؤول";show(true);await Promise.all([loadStudents(),loadEnrollments()])}
