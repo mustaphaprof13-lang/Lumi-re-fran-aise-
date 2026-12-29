@@ -30,6 +30,18 @@ Secondary education is modeled separately from grade numbers. The `education_tra
 - Ministry of National Education, Decision No. 36 of 9 September 2026 cancelling Decision No. 20 on secondary timetables and coefficients: https://www.education.gov.dz/2026/09/10/قرار-رقم-36-مؤرخ-في-27-ربيع-الأول-عام-1448-الموافق-9-سبتمبر-سنة-2026-يتضمن-إلغاء-القرار-رقم-20-المؤرخ-في-13-صفر-عام-1448-الموافق-28-جويلية-سنة-2026-المتضمن-المواقيت-والمعاملات-لمرحلة-التعليم-الثانوي-العام-والتكنولوجي/
 
 
+## Pathway catalog audit — 29 December 2026
+
+The Ministry's official 30 July 2026 briefing confirms that common-core organization continues in 2026–2027 and describes the secondary-school restructuring, including changes to the distribution of some subjects and the introduction of computer science in the third-year mathematics and engineering streams. The briefing is not, by itself, a complete subject-by-stream catalogue with the exact official names and requirements. Therefore, this repository deliberately does not seed guessed stream or subject records.
+
+Decision No. 36 dated 9 September 2026 officially cancels Decision No. 20 dated 28 July 2026 on secondary timetables and coefficients. Do not use the cancelled Decision No. 20 as a source for the live catalogue. Enter each pathway and subject from an official ministry circular, programme, or published legal instrument, retain the exact source URL, and keep it in draft until checked.
+
+The official 2016 middle-school curriculum framework is retained as a foundational reference, but it does not by itself validate every current 2026–2027 subject label, schedule, or coefficient. The 56 provisional middle-school subject rows remain inactive drafts and must be reconciled against current official ministry documents before activation.
+
+Student-facing subject selectors now follow pathway mappings: unmapped subjects are treated as shared; a subject mapped to one or more pathways is shown only when the selected pathway has a matching link. With no pathway selected in secondary grades, only shared subjects are shown. The mapping endpoint's public RLS policy requires both the pathway and subject to be active and approved.
+
+A syntax regression was found and corrected in the progress and lesson-flow pages: their secondary-grade pathway checks now read the selected grade from the page control rather than an undefined variable.
+
 ## Secondary pathway administration
 
 The administrator-only workflow is available at `admin-pathways.html`. It creates track and subject records as hidden drafts, requires source title and URL before approval, and supports linking a subject to a track. The student-management screen lists only approved active tracks for grades 10–12. Guardians see only published courses compatible with the student's assigned track.
