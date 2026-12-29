@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#087b52">
+<title>فضاء الولي | معلّمي DZ</title>
+<style>
+:root{--g:#087b52;--d:#07583e;--bg:#f2f7f4;--line:#dce9e1;--ink:#18382b;--muted:#64786c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Tahoma,Arial,sans-serif}
+header{padding:14px 5%;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+a{color:var(--g);font-weight:bold;text-decoration:none}.hero{padding:25px 5%;background:linear-gradient(120deg,var(--d),#0b9865);color:white}.hero h1{margin:0 0 8px}.hero p{margin:0;line-height:1.9}
+.wrap{max-width:1050px;margin:20px auto;padding:0 14px;display:grid;gap:15px}.card{background:white;border:1px solid var(--line);border-radius:16px;padding:18px}
+label{display:block;font-weight:bold;margin:12px 0 6px}input,select{width:100%;padding:12px;border:1px solid #cbded2;border-radius:10px;font:inherit;background:#fbfdfb}
+button{border:0;border-radius:10px;background:var(--g);color:white;padding:11px 15px;font:inherit;font-weight:bold;cursor:pointer}button:disabled{opacity:.55}.secondary{background:#e7f4ec;color:var(--d)}
+.form{max-width:460px;margin:auto}.form button{width:100%;margin-top:14px}.status{padding:12px;border-radius:10px;background:#fff6df;color:#765315;line-height:1.9;margin-top:12px}.status.ok{background:#e7f5eb;color:#145b39}.status.err{background:#fff0ee;color:#8a3026}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}.stat{background:#f8fbf9;border:1px solid var(--line);padding:13px;border-radius:12px}.num{font-size:25px;font-weight:bold;color:var(--d);margin-top:6px}
+.item{border:1px solid var(--line);border-radius:12px;padding:13px;margin-top:9px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.item small{display:block;color:var(--muted);line-height:1.8;margin-top:5px}
+.bar{height:10px;background:#e5eee8;border-radius:20px;overflow:hidden;margin-top:8px}.bar span{display:block;height:100%;background:var(--g);width:0}
+.muted{font-size:12px;color:var(--muted);line-height:1.9}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.hidden{display:none!important}
+@media(max-width:600px){header nav{display:flex;gap:10px;flex-wrap:wrap}}
+</style></head>
+<body>
+<header><strong style="color:var(--g)">🟢 معلّمي DZ — فضاء الولي</strong><nav><a href="./index.html">الرئيسية</a>　<a href="./progress.html">متابعة التقدم المحلية</a>　<a href="./exercises.html">التمارين</a></nav></header>
+<section class="hero"><h1>👨‍👩‍👧‍👦 تابع رحلة التعلّم</h1><p>فضاء خاص بوليّ التلميذ لمتابعة الدروس والاختبارات والمهارات، بعد تسجيل الدخول.</p></section>
+<main class="wrap">
+<section id="loginCard" class="card">
+ <div class="form"><h2>تسجيل دخول الولي</h2><p class="muted">استخدم البريد الإلكتروني وكلمة المرور المرتبطين بحسابك في معلّمي DZ. لا تنشئ حسابًا جديدًا من هذه الصفحة.</p>
+ <form id="loginForm"><label for="email">البريد الإلكتروني</label><input id="email" type="email" autocomplete="username" required placeholder="name@example.com"><label for="password">كلمة المرور</label><input id="password" type="password" autocomplete="current-password" required placeholder="كلمة المرور"><button id="loginBtn" type="submit">دخول آمن</button></form>
+ <div id="loginStatus" class="status" role="status" aria-live="polite">بيانات الدخول لا تُحفظ في الصفحة. تُحفظ جلسة الدخول مؤقتًا في مساحة الجلسة لهذا التبويب.</div>
+ </div>
+</section>
+<section id="dashboard" class="hidden">
+ <div class="card"><div class="top"><div><h2 style="margin:0">لوحة متابعة الأسرة</h2><p id="accountLabel" class="muted"></p></div><button id="logout" class="secondary">تسجيل الخروج</button></div><div id="mainStatus" class="status" role="status" aria-live="polite">جارٍ تحميل الأبناء…</div><div id="children" class="grid" style="margin-top:12px"></div></div>
+ <div id="childDetails" class="card hidden"><div class="top"><h2 id="childName" style="margin:0">ملف التلميذ</h2><select id="childPicker" style="max-width:260px"></select></div>
+ <div class="grid" style="margin-top:14px"><div class="stat"><div class="muted">الدروس المكتملة</div><div class="num" id="lessonCount">0</div></div><div class="stat"><div class="muted">الاختبارات المصححة</div><div class="num" id="attemptCount">0</div></div><div class="stat"><div class="muted">متوسط نتائج الاختبارات</div><div class="num" id="average">—</div></div><div class="stat"><div class="muted">المهارات المسجلة</div><div class="num" id="skillCount">0</div></div></div>
+ <h3>نتائج الاختبارات</h3><div id="attempts"></div><h3>المهارات</h3><div id="skills"></div><h3>الدروس المكتملة</h3><div id="lessons"></div>
+ <p class="muted">النتائج المعروضة هي السجلات المحفوظة في حسابك. لا تُعدّ التقييمات تشخيصًا نهائيًا لمستوى التلميذ، وقد تختلف دلالتها بحسب عدد المحاولات.</p>
+ </div>
+</section>
+<section class="card"><h3>حماية بيانات الأبناء</h3><p class="muted">تستخدم هذه الصفحة جلسة Supabase وسياسات الوصول الموجودة في قاعدة البيانات. لا تستعمل مفتاحًا سريًا أو صلاحية إدارية في المتصفح. لا يمكن للولي طلب بيانات تلميذ آخر بمجرد تغيير معرّف في الصفحة؛ قاعدة البيانات تتحقق من علاقة الولي بالتلميذ.</p></section>
+</main>
+<script>
+const BASE="https://edyyyglhzkuoiiwhusxw.supabase.co",KEY="sb_publishable_P3gOtBL9LUbpH4xAs8cPbA_O2eLa-0Q",SESSION="mualimi_guardian_session_v1";
+const $=s=>document.querySelector(s);let session=null,children=[];
+const gradeName={0:"التحضيري",1:"الأولى ابتدائي",2:"الثانية ابتدائي",3:"الثالثة ابتدائي",4:"الرابعة ابتدائي",5:"الخامسة ابتدائي"};
+function setStatus(el,msg,type=""){el.textContent=msg;el.className="status"+(type?" "+type:"")}
+function saveSession(s){session=s;try{sessionStorage.setItem(SESSION,JSON.stringify(s))}catch{}}
+function clearSession(){session=null;try{sessionStorage.removeItem(SESSION)}catch{}}
+async function auth(path,body){const r=await fetch(BASE+"/auth/v1/"+path,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(body)});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.msg||d.message||d.error_description||d.error||"تعذر إتمام تسجيل الدخول");return d}
+async function refreshSession(){if(!session?.refresh_token)throw Error("انتهت الجلسة؛ سجّل الدخول مجددًا.");const d=await auth("token?grant_type=refresh_token",{refresh_token:session.refresh_token});saveSession(d);return d}
+async function api(path,opts={},retried=false){if(!session?.access_token)throw Error("يلزم تسجيل الدخول.");const r=await fetch(BASE+"/rest/v1/"+path,{...opts,headers:{apikey:KEY,Authorization:"Bearer "+session.access_token,...(opts.headers||{})}});if(r.status===401&&!retried){await refreshSession();return api(path,opts,true)}let d;try{d=await r.json()}catch{d=null}if(!r.ok)throw Error(d?.message||d?.details||"تعذر تحميل بيانات الحساب ("+r.status+")");return d}
+function showDashboard(on){$("#loginCard").classList.toggle("hidden",on);$("#dashboard").classList.toggle("hidden",!on)}
+function gradeText(n){return gradeName[n]||("المستوى "+n)}
+async function signIn(email,password){const d=await auth("token?grant_type=password",{email,password});saveSession(d);return d}
+async function loadFamily(){
+ showDashboard(true);$("#accountLabel").textContent=session.user?.email||"حساب الولي";setStatus($("#mainStatus"),"جارٍ جلب الأبناء المرتبطين بهذا الحساب…");
+ try{
+  const uid=session.user?.id;if(!uid)throw Error("تعذر التحقق من هوية الحساب؛ سجّل الدخول مجددًا.");
+  children=await api("students?guardian_id=eq."+encodeURIComponent(uid)+"&select=id,full_name,grade&order=created_at");
+  $("#children").replaceChildren();
+  if(!children.length){setStatus($("#mainStatus"),"لا يوجد تلميذ مرتبط بهذا الحساب حتى الآن. اطلب من إدارة معلّمي DZ إنشاء ملف التلميذ وربطه بحساب وليّه. لن نعرض بيانات تجريبية.","");$("#childDetails").classList.add("hidden");return}
+  setStatus($("#mainStatus"),"تم العثور على "+children.length+" تلميذًا مرتبطًا بحسابك.","ok");
+  const picker=$("#childPicker");picker.replaceChildren();children.forEach((s,i)=>{const o=document.createElement("option");o.value=s.id;o.textContent=s.full_name+" — "+gradeText(s.grade);picker.append(o);const card=document.createElement("button");card.className="secondary";card.style.textAlign="right";card.textContent=s.full_name+"\n"+gradeText(s.grade);card.onclick=()=>{picker.value=s.id;loadChild(s.id)};$("#children").append(card)});
+  picker.onchange=()=>loadChild(picker.value);await loadChild(children[0].id);
+ }catch(e){setStatus($("#mainStatus"),e.message,"err");if(/JWT|token|session|تسجيل الدخول/i.test(e.message)){clearSession();showDashboard(false)}}
+}
+function addLine(box,title,sub,extra){const el=document.createElement("div");el.className="item";const d=document.createElement("div"),b=document.createElement("strong"),s=document.createElement("small");b.textContent=title;s.textContent=sub||"";d.append(b,s);el.append(d);if(extra)el.append(extra);box.append(el)}
+async function loadChild(id){
+ const st=children.find(x=>x.id===id);if(!st)return;$("#childDetails").classList.remove("hidden");$("#childName").textContent=st.full_name+" — "+gradeText(st.grade);$("#childPicker").value=id;
+ ["#attempts","#skills","#lessons"].forEach(x=>$(x).replaceChildren());
+ try{
+  const [attempts,skills,lessons]=await Promise.all([
+   api("assessment_attempts?student_id=eq."+encodeURIComponent(id)+"&select=id,status,score,max_score,percentage,submitted_at,graded_at,assessment:assessments(title_ar,title_fr)&order=started_at.desc"),
+   api("student_skill_progress?student_id=eq."+encodeURIComponent(id)+"&select=skill_id,total_questions,correct_questions,mastery_percent,graded_attempts,last_assessed_at,skill:learning_skills(name_ar,name_fr,skill_code)"),
+   api("lesson_progress?student_id=eq."+encodeURIComponent(id)+"&completed=eq.true&select=id,completed_at,lesson:lessons(title)&order=completed_at.desc")
+  ]);
+  const graded=attempts.filter(a=>a.graded_at!==null&&a.percentage!==null),avg=graded.length?Math.round(graded.reduce((n,a)=>n+Number(a.percentage),0)/graded.length):null;
+  $("#lessonCount").textContent=lessons.length;$("#attemptCount").textContent=graded.length;$("#average").textContent=avg===null?"—":avg+"%";$("#skillCount").textContent=skills.length;
+  if(!graded.length){const p=document.createElement("p");p.className="muted";p.textContent="لا توجد اختبارات مصححة لهذا التلميذ بعد.";$("#attempts").append(p)}
+  graded.forEach(a=>addLine($("#attempts"),a.assessment?.title_ar||a.assessment?.title_fr||"اختبار",Number(a.percentage).toFixed(0)+"% • "+(a.graded_at?new Date(a.graded_at).toLocaleDateString("ar-DZ"):"")));
+  if(!skills.length){const p=document.createElement("p");p.className="muted";p.textContent="لم تُسجل أدلة كافية عن المهارات بعد.";$("#skills").append(p)}
+  skills.forEach(s=>{const name=s.skill?.name_ar||s.skill?.name_fr||s.skill?.skill_code||"مهارة";const pct=Math.max(0,Math.min(100,Number(s.mastery_percent)||0));const extra=document.createElement("div");extra.style.minWidth="120px";extra.textContent=pct.toFixed(0)+"%";const el=document.createElement("div");el.className="bar";const span=document.createElement("span");span.style.width=pct+"%";el.append(span);addLine($("#skills"),name,"إجابات صحيحة: "+s.correct_questions+" من "+s.total_questions+" • محاولات مصححة: "+s.graded_attempts,extra);$("#skills").lastChild.append(el)});
+  if(!lessons.length){const p=document.createElement("p");p.className="muted";p.textContent="لا توجد دروس مكتملة مسجلة بعد.";$("#lessons").append(p)}
+  lessons.forEach(l=>addLine($("#lessons"),l.lesson?.title||"درس مكتمل",l.completed_at?new Date(l.completed_at).toLocaleDateString("ar-DZ"):""));
+ }catch(e){const p=document.createElement("p");p.className="status err";p.textContent="تعذر تحميل تفاصيل التلميذ: "+e.message;$("#attempts").append(p)}
+}
+$("#loginForm").addEventListener("submit",async e=>{e.preventDefault();const btn=$("#loginBtn");btn.disabled=true;btn.textContent="جارٍ التحقق…";setStatus($("#loginStatus"),"جارٍ التحقق من بيانات الدخول…");try{await signIn($("#email").value.trim(),$("#password").value);$("#password").value="";await loadFamily()}catch(err){setStatus($("#loginStatus"),err.message,"err");clearSession()}finally{btn.disabled=false;btn.textContent="دخول آمن"}});
+$("#logout").onclick=async()=>{try{if(session?.access_token)await fetch(BASE+"/auth/v1/logout",{method:"POST",headers:{apikey:KEY,Authorization:"Bearer "+session.access_token}})}catch{}clearSession();children=[];showDashboard(false);setStatus($("#loginStatus"),"تم إنهاء الجلسة على هذا التبويب.","ok")};
+(async()=>{try{const raw=sessionStorage.getItem(SESSION);if(raw){session=JSON.parse(raw);if(session?.refresh_token){if(session.expires_at&&session.expires_at*1000<Date.now()+30000)await refreshSession();const u=await fetch(BASE+"/auth/v1/user",{headers:{apikey:KEY,Authorization:"Bearer "+session.access_token}});if(!u.ok)throw Error("انتهت الجلسة؛ سجّل الدخول مجددًا.");session.user=await u.json();saveSession(session);await loadFamily()}}}catch(e){clearSession();showDashboard(false);setStatus($("#loginStatus"),e.message,"err")}})();
+</script></body></html>
