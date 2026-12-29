@@ -41,7 +41,7 @@ button{border:0;border-radius:10px;background:var(--g);color:white;padding:11px 
 <script>
 const BASE="https://edyyyglhzkuoiiwhusxw.supabase.co",KEY="sb_publishable_P3gOtBL9LUbpH4xAs8cPbA_O2eLa-0Q",SESSION="mualimi_guardian_session_v1";
 const $=s=>document.querySelector(s);let session=null,children=[];
-const gradeName={0:"التحضيري",1:"الأولى ابتدائي",2:"الثانية ابتدائي",3:"الثالثة ابتدائي",4:"الرابعة ابتدائي",5:"الخامسة ابتدائي"};
+const gradeName={0:"التحضيري",1:"الأولى ابتدائي",2:"الثانية ابتدائي",3:"الثالثة ابتدائي",4:"الرابعة ابتدائي",5:"الخامسة ابتدائي",6:"الأولى متوسط",7:"الثانية متوسط",8:"الثالثة متوسط",9:"الرابعة متوسط",10:"الأولى ثانوي",11:"الثانية ثانوي",12:"الثالثة ثانوي"};
 function setStatus(el,msg,type=""){el.textContent=msg;el.className="status"+(type?" "+type:"")}
 function saveSession(s){session=s;try{sessionStorage.setItem(SESSION,JSON.stringify(s))}catch{}}
 function clearSession(){session=null;try{sessionStorage.removeItem(SESSION)}catch{}}
