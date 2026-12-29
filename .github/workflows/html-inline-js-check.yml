@@ -59,3 +59,44 @@ jobs:
                   checked += 1
           print(f"JavaScript syntax OK: {checked} inline scripts across {len(pages)} HTML files.")
           PY
+      - name: Check local HTML links and assets
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          from urllib.parse import urlparse, unquote
+
+          class Links(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.items = []
+              def handle_starttag(self, tag, attrs):
+                  for key, value in attrs:
+                      if key in ("href", "src") and value:
+                          self.items.append((tag, key, value))
+
+          failures = []
+          pages = sorted(Path(".").rglob("*.html"))
+          for page in pages:
+              parser = Links()
+              parser.feed(page.read_text(encoding="utf-8"))
+              for tag, attr, value in parser.items:
+                  value = value.strip()
+                  if not value or value.startswith(("#", "https://", "http://", "mailto:", "tel:", "data:", "javascript:")):
+                      continue
+                  parsed = urlparse(value)
+                  target = unquote(parsed.path)
+                  if not target:
+                      continue
+                  resolved = (page.parent / target).resolve() if not target.startswith("/") else Path(target.lstrip("/"))
+                  if target.endswith("/") or not target:
+                      resolved = resolved / "index.html"
+                  if resolved.is_dir():
+                      resolved = resolved / "index.html"
+                  if not resolved.exists():
+                      failures.append(f"{page}: missing local {attr} -> {value}")
+          if failures:
+              print("\\n".join(failures))
+              raise SystemExit(1)
+          print(f"Local HTML links/assets OK across {len(pages)} pages.")
+          PY
