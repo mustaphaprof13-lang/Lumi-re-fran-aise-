@@ -16,6 +16,8 @@ input[type=color]{width:42px;height:39px;padding:3px}input[type=range]{width:90p
 #boardWrap{position:relative}.hint{position:absolute;bottom:17px;left:18px;color:#a3b6aa;font-size:11px;pointer-events:none}
 .notes{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.notes input{flex:1;min-width:200px}
 @media(max-width:600px){.group{border:0;padding:0}.toolbar{gap:7px}button{padding:9px 10px}canvas{min-height:320px;height:55vh}}
+/* Ensure hidden panels stay hidden despite the .notes flex layout. */
+.notes[hidden]{display:none!important}
 </style></head>
 <body>
 <header><div><strong>🟢 معلّمي DZ — السبورة التفاعلية</strong><div class="muted" style="color:#d5eee2">مساحة شرح ورسم مستقلة</div></div><a href="./">العودة إلى المنصة ←</a></header>
