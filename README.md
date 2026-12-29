@@ -4,6 +4,8 @@ Arabic RTL AI tutor prototype with a touch-enabled drawing board.
 
 Supabase project: `edyyyglhzkuoiiwhusxw` (Français Kids DZ). Function `ai-tutor` is deployed with JWT verification enabled.
 
+The source of the deployed tutor function is maintained at `supabase/functions/ai-tutor/index.ts`. The repository source has been synchronized with the currently deployed curriculum-aware function and now includes child privacy and prompt-injection guardrails; these prompt changes are staged but not deployed yet. The Supabase project is currently paused, so deployment and live database checks must wait until the project can be restored.
+
 Set `AI_API_KEY` in Supabase Edge Function Secrets. Optional secrets: `AI_MODEL` (default `gpt-4o-mini`) and `AI_BASE_URL` (default OpenAI-compatible API URL). Do not store provider API keys in frontend or GitHub.
 
 The AI tutor can be inaccurate and is not certified to match the official Algerian curriculum. Before a public launch, add curriculum source retrieval, usage limits, guardian/student auth, content safety and progress tracking.
