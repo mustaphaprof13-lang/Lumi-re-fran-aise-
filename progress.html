@@ -42,13 +42,17 @@ async function loadSkillAnalysis(){
  const status=$("#skillStatus"),box=$("#skillList");box.replaceChildren();status.textContent="جارٍ ربط نتائجك بالمهارات…";
  try{
   const grade=encodeURIComponent($("#grade").value),subject=$("#subject").value;
-  let su=BASE+"/rest/v1/learning_skills?grade=eq."+grade+"&is_active=eq.true&select=id,name_ar,name_fr,skill_code,subject_id,track_id&order=sort_order";
+  let su=BASE+"/rest/v1/learning_skills?grade=eq."+grade+"&is_active=eq.true&review_status=eq.approved&select=id,name_ar,name_fr,skill_code,subject_id,track_id&order=sort_order";
   if(subject)su+="&subject_id=eq."+encodeURIComponent(subject);
   const track=$("#track").value;if(Number($('#grade').value)>=10){if(track)su+="&or=(track_id.is.null,track_id.eq."+encodeURIComponent(track)+")";else su+="&track_id=is.null"}
   const skills=await get(su);
-  const mappings=await get(BASE+"/rest/v1/learning_activity_skills?select=activity_id,skill_id,weight");
   const bySkill=new Map();
-  mappings.forEach(m=>{if(!bySkill.has(m.skill_id))bySkill.set(m.skill_id,[]);bySkill.get(m.skill_id).push(m.activity_id)});
+  const skillIds=skills.map(x=>x.id);
+  for(let i=0;i<skillIds.length;i+=40){
+   const group=skillIds.slice(i,i+40);
+   const mappings=await get(BASE+"/rest/v1/learning_activity_skills?skill_id=in.("+group.join(",")+")&select=activity_id,skill_id");
+   mappings.forEach(m=>{if(!bySkill.has(m.skill_id))bySkill.set(m.skill_id,[]);bySkill.get(m.skill_id).push(m.activity_id)});
+  }
   const local=read(),acts=local.activities||{};let shown=0;
   skills.forEach(skill=>{
    const ids=bySkill.get(skill.id)||[];let attempts=0,correct=0;
