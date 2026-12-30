@@ -59,7 +59,7 @@ jobs:
                   checked += 1
           print(f"JavaScript syntax OK: {checked} inline scripts across {len(pages)} HTML files.")
           PY
-      - name: Check public HTML for exposed secrets
+      - name: Check repository source for exposed secrets
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -67,19 +67,26 @@ jobs:
 
           patterns = {
               "Supabase secret key": re.compile(r"sb_secret_[A-Za-z0-9_-]{20,}"),
-              "OpenAI-style API key": re.compile(r"sk-[A-Za-z0-9]{20,}"),
-              "hard-coded service-role credential": re.compile(r"SUPABASE_SERVICE_ROLE_KEY\\s*[:=]\\s*['\\\"][^'\\\"]{12,}['\\\"]", re.I),
+              "OpenAI-style API key": re.compile(r"sk-(?:proj-)?[A-Za-z0-9_-]{20,}"),
+              "hard-coded service-role credential": re.compile(r"""SUPABASE_SERVICE_ROLE_KEY\s*[:=]\s*['"][^'"]{12,}['"]""", re.I),
+              "GitHub personal access token": re.compile(r"(?:ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})"),
+              "AWS access key ID": re.compile(r"AKIA[0-9A-Z]{16}"),
           }
+          source_suffixes = {".html", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".json", ".jsonc", ".toml", ".yml", ".yaml", ".md"}
           failures = []
-          for page in Path(".").rglob("*.html"):
-              source = page.read_text(encoding="utf-8")
+          checked = 0
+          for path in Path(".").rglob("*"):
+              if not path.is_file() or ".git" in path.parts or "node_modules" in path.parts or path.suffix.lower() not in source_suffixes:
+                  continue
+              source = path.read_text(encoding="utf-8", errors="ignore")
+              checked += 1
               for label, pattern in patterns.items():
                   if pattern.search(source):
-                      failures.append(f"{page}: possible {label} exposed in public HTML")
+                      failures.append(f"{path}: possible {label} exposed")
           if failures:
-              print("\\n".join(failures))
+              print("\n".join(failures))
               raise SystemExit(1)
-          print("No recognized provider/service-role secret patterns found in public HTML.")
+          print(f"No recognized secret patterns found in {checked} repository source files.")
           PY
       - name: Check local HTML links and assets
         run: |
