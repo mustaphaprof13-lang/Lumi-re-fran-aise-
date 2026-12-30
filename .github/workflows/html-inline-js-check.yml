@@ -74,15 +74,15 @@ jobs:
           }
           source_suffixes = {".html", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".json", ".jsonc", ".toml", ".yml", ".yaml", ".md"}
           # Self-test the detector so a future regex edit cannot silently disable it.
-          test_samples = {
-              "Supabase secret key": "sb_secret_" + "A" * 24,
-              "OpenAI-style API key": "sk-" + "A" * 24,
-              "hard-coded service-role credential": "SUPABASE_" + "SERVICE_ROLE_KEY='fake-test-value-12345'",
-              "GitHub personal access token": "ghp_" + "A" * 36,
-              "GitHub fine-grained token": "github_pat_" + "A" * 36,
-              "AWS access key ID": "AKIA" + "A" * 16,
-          }
-          for label, sample in test_samples.items():
+          test_samples = [
+              ("Supabase secret key", "sb_secret_" + "A" * 24),
+              ("OpenAI-style API key", "sk-" + "A" * 24),
+              ("hard-coded service-role credential", "SUPABASE_" + "SERVICE_ROLE_KEY='fake-test-value-12345'"),
+              ("GitHub personal access token", "ghp_" + "A" * 36),
+              ("GitHub personal access token", "github_pat_" + "A" * 36),
+              ("AWS access key ID", "AKIA" + "A" * 16),
+          ]
+          for label, sample in test_samples:
               if not patterns[label].search(sample):
                   raise SystemExit(f"Secret scanner self-test failed for {label}")
 
