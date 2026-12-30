@@ -2,11 +2,13 @@
 
 Arabic RTL AI tutor prototype with a touch-enabled drawing board.
 
-Supabase project: `edyyyglhzkuoiiwhusxw` (Français Kids DZ). Function `ai-tutor` is deployed with JWT verification enabled.
+## Backend status — action required before live use
 
-The source of the deployed tutor function is maintained at `supabase/functions/ai-tutor/index.ts`. The repository source has been synchronized with the currently deployed curriculum-aware function and now includes child privacy and prompt-injection guardrails; these prompt changes are staged but not deployed yet. The Supabase project is currently paused, so deployment and live database checks must wait until the project can be restored.
+The frontend in this repository still references Supabase project `edyyyglhzkuoiiwhusxw`. This is the legacy **ابتدائي Kids DZ (Français Kids DZ)** project, not a verified, dedicated active backend for معلّمي DZ. It is paused/inactive. Do not treat database, authentication, guardian, admin, enrollment, or AI-tutor features as live or production-ready while this reference remains in place.
 
-Set `AI_API_KEY` in Supabase Edge Function Secrets. Optional secrets: `AI_MODEL` (default `gpt-4o-mini`) and `AI_BASE_URL` (default OpenAI-compatible API URL). Do not store provider API keys in frontend or GitHub.
+No database migrations, Edge Function deployments, or live backend checks should be attempted against that paused project. Before enabling backend features, provision or identify the correct dedicated معلّمي DZ Supabase project, update every frontend and function configuration reference, then apply and test the schema, RLS policies, secrets, and Edge Functions there. Never place a service-role key or provider API key in frontend code or GitHub.
+
+The repository keeps the AI tutor source at `supabase/functions/ai-tutor/index.ts`; its source is not proof that the function is currently deployed or reachable. Configure `AI_API_KEY` only as a Supabase Edge Function secret after the correct backend is ready. Optional secrets: `AI_MODEL` (default `gpt-4o-mini`) and `AI_BASE_URL` (default OpenAI-compatible API URL).
 
 The AI tutor can be inaccurate and is not certified to match the official Algerian curriculum. Before a public launch, add curriculum source retrieval, usage limits, guardian/student auth, content safety and progress tracking.
 
