@@ -12,6 +12,14 @@ The repository keeps the AI tutor source at `supabase/functions/ai-tutor/index.t
 
 The AI tutor can be inaccurate and is not certified to match the official Algerian curriculum.
 
+
+
+## AI tutor endpoint security — not production-ready
+
+The current AI tutor Edge Function is invoked from public browser pages with a publishable API key. That key is intended to be public and is not an authentication credential. The function currently has no per-user authentication, durable rate limit, quota enforcement, or abuse monitoring. Its wildcard CORS setting is not an access-control boundary: non-browser clients can call the endpoint directly. Consequently, an exposed endpoint could consume the configured AI provider quota. Do not enable this endpoint for public production use until it has server-side caller authorization appropriate to the product, durable rate limiting and per-account usage quotas, request-size controls, and monitoring/alerts. Keep AI_API_KEY only in Edge Function secrets; never put it in HTML or GitHub.
+
+The current frontend sends the publishable key in apikey, which is the correct header for a publishable key. Do not move that key into Authorization: Bearer. Supabase documents that publishable keys are not JWTs and that the verify_jwt compatibility check does not authenticate a caller who sends only an API key; authorization must be enforced separately. See [Supabase Authorization headers](https://supabase.com/docs/guides/functions/auth-headers) and [Securing Edge Functions](https://supabase.com/docs/guides/functions/auth).
+
 ## Exercise answer-key security — not production-ready
 
 The current `exercises.html` client requests the full `learning_activities.content` field and extracts answer fields such as `correct_answer`, `correctAnswer`, `answer_key`, `correct`, or `solution` in the browser. Any answer key included in that response can therefore be inspected by a learner through browser developer tools or network traffic; hiding the answer in the interface does not protect it. Do not use this client-side grading flow for high-stakes or live assessments. Before launch, move answer-key storage and grading to a server-side Supabase Edge Function, return only the correctness result and approved feedback, and ensure public RLS/API responses never expose answer keys. This change must be tested against the correct active معلّمي DZ backend before deployment.
