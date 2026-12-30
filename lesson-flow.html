@@ -47,7 +47,7 @@ textarea{min-height:90px;resize:vertical}.quiz label{font-weight:normal}.quiz in
 <div class="actions"><button id="prev" class="secondary" disabled>السابق</button><button id="next">المرحلة التالية</button><button id="print" class="secondary">طباعة المسار</button></div>
 </main></div>
 <script>
-const BASE="https://edyyyglhzkuoiiwhusxw.supabase.co",KEY="sb_publishable_P3gOtBL9LUbpH4xAs8cPbA_O2eLa-0Q",headers={apikey:KEY,Authorization:"Bearer "+KEY};
+const BASE="https://edyyyglhzkuoiiwhusxw.supabase.co",KEY="sb_publishable_P3gOtBL9LUbpH4xAs8cPbA_O2eLa-0Q",headers={apikey:KEY};
 const $=s=>document.querySelector(s);let current=null,index=0;
 const stages=["التمهيد","الشرح","الأمثلة","التطبيق","التقييم الذاتي"];
 const req=async u=>{const r=await fetch(u,{headers});let d;try{d=await r.json()}catch{throw Error("تعذر قراءة استجابة الخادم")}if(!r.ok)throw Error(d.message||d.details||"فشل تحميل البيانات");return d};
