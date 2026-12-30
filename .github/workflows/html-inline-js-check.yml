@@ -83,6 +83,8 @@ jobs:
               ("GitHub personal access token", "ghp_" + "A" * 36),
               ("GitHub personal access token", "github_pat_" + "A" * 36),
               ("AWS access key ID", "AKIA" + "A" * 16),
+              ("Google API key", "AIza" + "A" * 35),
+              ("private key block", "-----BEGIN PRIVATE KEY-----"),
           ]
           for label, sample in test_samples:
               if not patterns[label].search(sample):
