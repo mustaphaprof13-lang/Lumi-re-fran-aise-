@@ -31,7 +31,7 @@ button{border:0;border-radius:10px;background:var(--g);color:white;padding:11px 
 <p class="muted" id="privacy">التصحيح محلي داخل المتصفح، ولا تُرسل إجابتك إلى الخادم.</p>
 </main></div>
 <script>
-const BASE="https://edyyyglhzkuoiiwhusxw.supabase.co",KEY="sb_publishable_P3gOtBL9LUbpH4xAs8cPbA_O2eLa-0Q",headers={apikey:KEY,Authorization:"Bearer "+KEY};
+const BASE="https://edyyyglhzkuoiiwhusxw.supabase.co",KEY="sb_publishable_P3gOtBL9LUbpH4xAs8cPbA_O2eLa-0Q",headers={apikey:KEY};
 const $=s=>document.querySelector(s);let activities=[],activeIndex=-1,answered=false;
 const safe=v=>v==null?"":String(v);
 async function get(url){const r=await fetch(url,{headers});let d;try{d=await r.json()}catch{throw Error("استجابة غير مفهومة")}if(!r.ok)throw Error(d.message||d.details||"فشل تحميل البيانات");return d}
