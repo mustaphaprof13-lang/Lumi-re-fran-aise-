@@ -10,7 +10,12 @@ No database migrations, Edge Function deployments, or live backend checks should
 
 The repository keeps the AI tutor source at `supabase/functions/ai-tutor/index.ts`; its source is not proof that the function is currently deployed or reachable. Configure `AI_API_KEY` only as a Supabase Edge Function secret after the correct backend is ready. Optional secrets: `AI_MODEL` (default `gpt-4o-mini`) and `AI_BASE_URL` (default OpenAI-compatible API URL).
 
-The AI tutor can be inaccurate and is not certified to match the official Algerian curriculum. Before a public launch, add curriculum source retrieval, usage limits, guardian/student auth, content safety and progress tracking.
+The AI tutor can be inaccurate and is not certified to match the official Algerian curriculum.
+
+## Exercise answer-key security — not production-ready
+
+The current `exercises.html` client requests the full `learning_activities.content` field and extracts answer fields such as `correct_answer`, `correctAnswer`, `answer_key`, `correct`, or `solution` in the browser. Any answer key included in that response can therefore be inspected by a learner through browser developer tools or network traffic; hiding the answer in the interface does not protect it. Do not use this client-side grading flow for high-stakes or live assessments. Before launch, move answer-key storage and grading to a server-side Supabase Edge Function, return only the correctness result and approved feedback, and ensure public RLS/API responses never expose answer keys. This change must be tested against the correct active معلّمي DZ backend before deployment.
+ Before a public launch, add curriculum source retrieval, usage limits, guardian/student auth, content safety and progress tracking.
 
 
 ## School levels
