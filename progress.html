@@ -32,7 +32,7 @@ button{border:0;background:var(--g);color:white;font-weight:bold;cursor:pointer}
 <section class="card"><h3>ملاحظة مهمة حول الخصوصية</h3><p class="muted">لا نطلب اسم التلميذ ولا نخزن بياناته الشخصية. سجل التقدم يبقى في مساحة التخزين المحلية للمتصفح ولا ينتقل بين الأجهزة. قد يُحذف عند مسح بيانات المتصفح أو استخدام جهاز/متصفح آخر. لا يُرسل هذا السجل إلى Supabase.</p></section>
 </main>
 <script>
-const BASE="https://edyyyglhzkuoiiwhusxw.supabase.co",KEY="sb_publishable_P3gOtBL9LUbpH4xAs8cPbA_O2eLa-0Q",headers={apikey:KEY,Authorization:"Bearer "+KEY};
+const BASE="https://edyyyglhzkuoiiwhusxw.supabase.co",KEY="sb_publishable_P3gOtBL9LUbpH4xAs8cPbA_O2eLa-0Q",headers={apikey:KEY};
 const KEY_PROGRESS="mualimi_dz_progress_v1", $=s=>document.querySelector(s);let lessons=[];
 function read(){try{const x=JSON.parse(localStorage.getItem(KEY_PROGRESS)||"{}");return x&&typeof x==="object"?x:{}}catch{return {}}}
 function write(x){try{localStorage.setItem(KEY_PROGRESS,JSON.stringify(x));$("#storageInfo").textContent="تم حفظ التقدم على هذا الجهاز.";return true}catch{$("#storageInfo").textContent="تعذر الحفظ المحلي. تحقق من إعدادات المتصفح ومساحة التخزين.";return false}}
