@@ -71,8 +71,10 @@ jobs:
               "hard-coded service-role credential": re.compile(r"""SUPABASE_SERVICE_ROLE_KEY\s*[:=]\s*['"][^'"]{12,}['"]""", re.I),
               "GitHub personal access token": re.compile(r"(?:ghp_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,})"),
               "AWS access key ID": re.compile(r"AKIA[0-9A-Z]{16}"),
+              "Google API key": re.compile(r"AIza[0-9A-Za-z_-]{35}"),
+              "private key block": re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
           }
-          source_suffixes = {".html", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".json", ".jsonc", ".toml", ".yml", ".yaml", ".md"}
+          source_suffixes = {".html", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".json", ".jsonc", ".toml", ".yml", ".yaml", ".md", ".sql", ".py", ".sh", ".bash", ".ini", ".cfg", ".conf", ".properties", ".xml", ".pem", ".key"}
           # Self-test the detector so a future regex edit cannot silently disable it.
           test_samples = [
               ("Supabase secret key", "sb_secret_" + "A" * 24),
@@ -89,7 +91,8 @@ jobs:
           failures = []
           checked = 0
           for path in Path(".").rglob("*"):
-              if not path.is_file() or ".git" in path.parts or "node_modules" in path.parts or path.suffix.lower() not in source_suffixes:
+              is_env_file = path.name == ".env" or path.name.startswith(".env.")
+              if not path.is_file() or ".git" in path.parts or "node_modules" in path.parts or (path.suffix.lower() not in source_suffixes and not is_env_file):
                   continue
               source = path.read_text(encoding="utf-8", errors="ignore")
               checked += 1
