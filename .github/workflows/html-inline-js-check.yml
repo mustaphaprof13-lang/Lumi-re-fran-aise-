@@ -59,6 +59,28 @@ jobs:
                   checked += 1
           print(f"JavaScript syntax OK: {checked} inline scripts across {len(pages)} HTML files.")
           PY
+      - name: Check public HTML for exposed secrets
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          patterns = {
+              "Supabase secret key": re.compile(r"sb_secret_[A-Za-z0-9_-]{20,}"),
+              "OpenAI-style API key": re.compile(r"sk-[A-Za-z0-9]{20,}"),
+              "hard-coded service-role credential": re.compile(r"SUPABASE_SERVICE_ROLE_KEY\\s*[:=]\\s*['\\\"][^'\\\"]{12,}['\\\"]", re.I),
+          }
+          failures = []
+          for page in Path(".").rglob("*.html"):
+              source = page.read_text(encoding="utf-8")
+              for label, pattern in patterns.items():
+                  if pattern.search(source):
+                      failures.append(f"{page}: possible {label} exposed in public HTML")
+          if failures:
+              print("\\n".join(failures))
+              raise SystemExit(1)
+          print("No recognized provider/service-role secret patterns found in public HTML.")
+          PY
       - name: Check local HTML links and assets
         run: |
           python3 - <<'PY'
